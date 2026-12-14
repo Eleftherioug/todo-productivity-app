@@ -5,3 +5,7 @@
 @media(max-width:560px){.shell{padding:22px 16px}.intro{padding:65px 0 36px}.workspace{padding:19px 16px 15px}.task-form{flex-wrap:wrap}.task-form input:not([type=date]){flex:1 1 100%;height:43px}.task-form input[type=date]{flex:1}.summary{gap:9px}.completed-count{font-size:10px}.due-date{display:block}.task-item{gap:9px}.list-heading h2{font-size:14px}.filter{padding:7px 8px}}
 
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #789b82;outline-offset:3px}.storage-status{color:#a34839;font-size:12px;text-align:center;margin:9px 0 0}.storage-status:empty{display:none}
+
+.list-controls{display:flex;align-items:center;gap:10px}.sort-control{display:flex;align-items:center;gap:6px;color:#888d84;font-size:11px;white-space:nowrap}.sort-control select{max-width:190px;border:1px solid #e7e8e2;border-radius:6px;background:#fff;color:#536052;padding:7px 8px;font:500 11px 'DM Sans',sans-serif}.sort-control select:focus-visible{outline:3px solid #789b82;outline-offset:2px}@media(max-width:560px){.list-controls{width:100%;flex-direction:column;align-items:stretch;gap:7px}.sort-control{justify-content:space-between}.sort-control select{max-width:none;flex:1;min-width:0}}
+
+@media(max-width:560px){.list-heading{align-items:flex-start;flex-direction:column;gap:10px}}

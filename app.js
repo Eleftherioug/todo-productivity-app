@@ -5,9 +5,11 @@ const titleInput = document.querySelector('#task-title');
 const dueInput = document.querySelector('#task-due');
 const emptyState = document.querySelector('#empty-state');
 const filters = document.querySelector('.filters');
+const sortControl = document.querySelector('#task-sort');
 const storageStatus = document.querySelector('#storage-status');
-const { isValidDate, normalizeTask, filterTasks, getCounts } = window.DaymarkTasks;
+const { isValidDate, isOverdue, normalizeTask, filterTasks, sortTasks, getCounts } = window.DaymarkTasks;
 let selectedFilter = 'all';
+let selectedSort = 'default';
 let tasks = loadTasks();
 
 function loadTasks() {
@@ -37,7 +39,7 @@ function formatDate(value) {
 
 function render() {
   taskList.replaceChildren();
-  const visible = filterTasks(tasks, selectedFilter);
+  const visible = sortTasks(filterTasks(tasks, selectedFilter), selectedSort);
   emptyState.hidden = visible.length > 0;
   emptyState.textContent = tasks.length === 0 ? 'Nothing here yet. Add a task to get started.' : 'No tasks in this view.';
   visible.forEach(task => {
@@ -51,7 +53,7 @@ function render() {
     item.append(checkbox, text);
     if (task.due) {
       const due = document.createElement('time'); due.className = 'due-date'; due.dateTime = task.due; due.textContent = formatDate(task.due);
-      if (!task.done && task.due < new Date().toISOString().slice(0, 10)) due.classList.add('overdue');
+      if (!task.done && isOverdue(task.due)) due.classList.add('overdue');
       item.append(due);
     }
     const actions = document.createElement('span'); actions.className = 'task-actions';
@@ -99,6 +101,11 @@ filters.addEventListener('click', event => {
   if (!button) return;
   selectedFilter = button.dataset.filter;
   filters.querySelectorAll('button').forEach(filter => { const active = filter === button; filter.classList.toggle('active', active); filter.setAttribute('aria-pressed', String(active)); });
+  render();
+});
+
+sortControl.addEventListener('change', () => {
+  selectedSort = sortControl.value;
   render();
 });
 

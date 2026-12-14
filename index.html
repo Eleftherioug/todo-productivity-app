@@ -39,10 +39,19 @@
 
       <div class="list-heading">
         <h2>Your tasks</h2>
-        <div class="filters" role="group" aria-label="Filter tasks">
-          <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
-          <button type="button" class="filter" data-filter="active" aria-pressed="false">Active</button>
-          <button type="button" class="filter" data-filter="completed" aria-pressed="false">Completed</button>
+        <div class="list-controls">
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter" data-filter="active" aria-pressed="false">Active</button>
+            <button type="button" class="filter" data-filter="completed" aria-pressed="false">Completed</button>
+          </div>
+          <label class="sort-control">Sort
+            <select id="task-sort" aria-label="Sort tasks">
+              <option value="default">Default order</option>
+              <option value="due-asc">Earliest due date first</option>
+              <option value="due-desc">Latest due date first</option>
+            </select>
+          </label>
         </div>
       </div>
       <ul class="task-list" id="task-list" aria-live="polite"></ul>
