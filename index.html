@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#f6f5f1">
   <title>Daymark — To-do productivity</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="task-model.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -22,13 +23,13 @@
     </section>
 
     <section class="workspace" aria-label="Task manager">
-      <div class="summary">
+      <div class="summary" aria-label="Task progress">
         <div><span class="summary-number" id="open-count">0</span><span class="summary-label">tasks to go</span></div>
         <div class="progress-track" role="progressbar" aria-label="Tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><span></span></div>
         <span class="completed-count" id="completed-count">0 completed</span>
       </div>
 
-      <form class="task-form" id="task-form">
+      <form class="task-form" id="task-form" novalidate>
         <label class="sr-only" for="task-title">Add a task</label>
         <input id="task-title" name="title" maxlength="120" placeholder="What needs your attention?" autocomplete="off" required>
         <label class="sr-only" for="task-due">Due date (optional)</label>
@@ -46,6 +47,7 @@
       </div>
       <ul class="task-list" id="task-list" aria-live="polite"></ul>
       <p class="empty-state" id="empty-state">Nothing here yet. Add a task to get started.</p>
+      <p class="storage-status" id="storage-status" role="status" aria-live="polite"></p>
       <p class="storage-note">Your tasks are saved in this browser.</p>
     </section>
     <footer>One step at a time <span aria-hidden="true">✳</span></footer>

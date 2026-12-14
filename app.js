@@ -5,33 +5,46 @@ const titleInput = document.querySelector('#task-title');
 const dueInput = document.querySelector('#task-due');
 const emptyState = document.querySelector('#empty-state');
 const filters = document.querySelector('.filters');
+const storageStatus = document.querySelector('#storage-status');
+const { isValidDate, normalizeTask, filterTasks, getCounts } = window.DaymarkTasks;
 let selectedFilter = 'all';
 let tasks = loadTasks();
 
 function loadTasks() {
   try {
     const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(value) ? value.filter(task => task && typeof task.id === 'string' && typeof task.title === 'string') : [];
+    if (!Array.isArray(value)) return [];
+    return value.map(normalizeTask).filter(Boolean);
   } catch { return []; }
 }
 
-function saveTasks() { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); }
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    storageStatus.textContent = '';
+    return true;
+  } catch {
+    storageStatus.textContent = 'Changes are only saved for this browser session because storage is unavailable.';
+    return false;
+  }
+}
+
 function formatDate(value) {
-  if (!value) return '';
+  if (!isValidDate(value)) return '';
   const date = new Date(`${value}T12:00:00`);
   return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(date);
 }
 
 function render() {
   taskList.replaceChildren();
-  const visible = tasks.filter(task => selectedFilter === 'all' || (selectedFilter === 'active' ? !task.done : task.done));
+  const visible = filterTasks(tasks, selectedFilter);
   emptyState.hidden = visible.length > 0;
   emptyState.textContent = tasks.length === 0 ? 'Nothing here yet. Add a task to get started.' : 'No tasks in this view.';
   visible.forEach(task => {
     const item = document.createElement('li');
     item.className = `task-item${task.done ? ' done' : ''}`;
     const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox'; checkbox.className = 'task-check'; checkbox.checked = Boolean(task.done);
+    checkbox.type = 'checkbox'; checkbox.className = 'task-check'; checkbox.checked = task.done;
     checkbox.setAttribute('aria-label', `Mark ${task.title} ${task.done ? 'active' : 'completed'}`);
     checkbox.addEventListener('change', () => updateTask(task.id, { done: checkbox.checked }));
     const text = document.createElement('span'); text.className = 'task-text'; text.textContent = task.title;
@@ -48,12 +61,13 @@ function render() {
     remove.addEventListener('click', () => { tasks = tasks.filter(entry => entry.id !== task.id); saveTasks(); render(); });
     actions.append(edit, remove); item.append(actions); taskList.append(item);
   });
-  const completed = tasks.filter(task => task.done).length;
-  const active = tasks.length - completed;
+  const { active, completed, percent } = getCounts(tasks);
   document.querySelector('#open-count').textContent = active;
   document.querySelector('#completed-count').textContent = `${completed} completed`;
-  const percent = tasks.length ? Math.round(completed / tasks.length * 100) : 0;
-  const progress = document.querySelector('#progress'); progress.setAttribute('aria-valuenow', percent); progress.firstElementChild.style.width = `${percent}%`;
+  const progress = document.querySelector('#progress');
+  progress.setAttribute('aria-valuenow', percent);
+  progress.setAttribute('aria-valuetext', `${completed} of ${tasks.length} tasks completed`);
+  progress.firstElementChild.style.width = `${percent}%`;
 }
 
 function updateTask(id, changes) {
@@ -65,15 +79,16 @@ function editTask(task) {
   const title = window.prompt('Edit task', task.title);
   if (title === null) return;
   const cleanTitle = title.trim();
-  if (!cleanTitle) { titleInput.focus(); return; }
+  if (!cleanTitle) { storageStatus.textContent = 'A task title cannot be empty.'; titleInput.focus(); return; }
+  storageStatus.textContent = '';
   updateTask(task.id, { title: cleanTitle.slice(0, 120) });
 }
 
 form.addEventListener('submit', event => {
   event.preventDefault();
   const title = titleInput.value.trim();
-  if (!title) return;
-  tasks.unshift({ id: crypto.randomUUID(), title: title.slice(0, 120), due: dueInput.value, done: false, createdAt: new Date().toISOString() });
+  if (!title) { storageStatus.textContent = 'Enter a task title before adding it.'; titleInput.focus(); return; }
+  tasks.unshift({ id: crypto.randomUUID(), title: title.slice(0, 120), due: isValidDate(dueInput.value) ? dueInput.value : '', done: false, createdAt: new Date().toISOString() });
   saveTasks(); form.reset(); selectedFilter = 'all';
   filters.querySelectorAll('button').forEach(button => { const active = button.dataset.filter === selectedFilter; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
   render(); titleInput.focus();
